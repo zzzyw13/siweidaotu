@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>第二章 特殊侵权行为（7-23~7-53）· 法硕民法背诵思维导图</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-canvas: #FAF9F6;
+      --dot-color: #DCD9D0;
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 米白点阵学术画布背景 */
+    .dot-grid-bg {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* 导图画布容器 */
+    #canvas-viewport {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 108px);
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #canvas-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    #mindmap-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      padding: 80px 120px 140px 80px;
+      display: inline-block;
+    }
+
+    /* SVG 连线层 */
+    #connections-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    /* 树形节点结构 */
+    .tree-branch {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .tree-children {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      margin-left: 52px;
+      position: relative;
+    }
+
+    .tree-children.level-1-children {
+      gap: 24px;
+      margin-left: 64px;
+    }
+
+    .tree-children.level-2-children {
+      gap: 14px;
+      margin-left: 56px;
+    }
+
+    /* 节点卡片基础样式 */
+    .mm-node {
+      position: relative;
+      border-radius: 12px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mm-node:hover {
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 根节点 */
+    .mm-node-root {
+      background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+      color: #FFFFFF;
+      padding: 18px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.28);
+      min-width: 240px;
+      border: 2px solid #475569;
+    }
+
+    /* 一级模块节点 */
+    .mm-node-section {
+      padding: 12px 18px;
+      border-radius: 14px;
+      color: #FFFFFF;
+      font-weight: 700;
+      box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.14);
+      min-width: 190px;
+      max-width: 260px;
+    }
+
+    /* 考点主节点 */
+    .mm-node-point {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E7EB;
+      border-left-width: 4px;
+      padding: 10px 14px;
+      min-width: 220px;
+      max-width: 310px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    /* 子要点 / 叶节点 */
+    .mm-node-detail {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      padding: 8px 13px;
+      min-width: 180px;
+      max-width: 400px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #374151;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    /* 折叠数量角标 */
+    .collapse-badge {
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      border: 2px solid #FAF9F6;
+      z-index: 5;
+    }
+
+    /* 背诵遮罩模式 */
+    .mask-active .mm-leaf-content {
+      filter: blur(6px);
+      opacity: 0.45;
+      transition: filter 0.22s ease, opacity 0.22s ease;
+      user-select: none;
+    }
+
+    .mask-active .mm-node-masked {
+      background: #F3F4F6 !important;
+      border-style: dashed !important;
+      border-color: #9CA3AF !important;
+    }
+
+    .mask-active .mm-node-masked::after {
+      content: "点击翻开核对";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #4B5563;
+      background: rgba(249, 250, 251, 0.55);
+      border-radius: 11px;
+      pointer-events: none;
+    }
+
+    .mask-active .mm-node-masked.revealed {
+      background: #FFFFFF !important;
+      border-style: solid !important;
+      border-color: #10B981 !important;
+    }
+
+    .mask-active .mm-node-masked.revealed::after {
+      display: none;
+    }
+
+    .mask-active .mm-node-masked.revealed .mm-leaf-content {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* 搜索高亮 */
+    .search-match {
+      box-shadow: 0 0 0 3px #F59E0B, 0 8px 20px rgba(245, 158, 11, 0.25) !important;
+      background-color: #FFFBEB !important;
+    }
+
+    .search-mark {
+      background-color: #FDE047;
+      color: #111827;
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* 速记表视图滚动容器 */
+    #comparison-view {
+      height: calc(100vh - 108px);
+      overflow-y: auto;
+      padding: 24px 20px 80px;
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="dot-grid-bg">
+
+  <!-- 顶部导航与工具栏 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex flex-col gap-2">
+      <!-- 第一行：标题 + 视图切换标签 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            法
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">
+              第二章 特殊侵权行为 <span class="text-xs font-normal text-slate-500 ml-1">法硕民法 · 考点 7-23 ~ 7-53</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- 视图切换 Tabs -->
+        <nav class="flex flex-wrap items-center gap-1 bg-stone-100 p-1 rounded-xl" id="view-tabs">
+          <button data-view="all" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-800 shadow-sm">
+            ① 全景思维导图
+          </button>
+          <button data-view="sec1" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+            ② 第一节：责任主体(7-23~33)
+          </button>
+          <button data-view="sec2" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+            ③ 第二节：具体侵权(7-34~53)
+          </button>
+          <button data-view="table" class="view-tab px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">
+            ④ 高频易混对比速记表
+          </button>
+        </nav>
+      </div>
+
+      <!-- 第二行：操作按钮与搜索 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-stone-100" id="mindmap-toolbar">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- 背诵遮罩模式开关 -->
+          <button id="btn-mask-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all">
+            <span id="mask-dot" class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            <span>背诵遮罩模式：关</span>
+          </button>
+
+          <button id="btn-expand-all" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700 transition-all">
+            全部展开
+          </button>
+          <button id="btn-level-2" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700 transition-all">
+            仅看二级考点
+          </button>
+          <button id="btn-reset-view" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 hover:bg-stone-200 text-slate-700 transition-all">
+            重置视图
+          </button>
+
+          <!-- 缩放控制 -->
+          <div class="inline-flex items-center bg-stone-100 rounded-lg p-0.5 ml-1">
+            <button id="btn-zoom-out" class="w-7 h-6 flex items-center justify-center rounded-md hover:bg-white text-slate-700 font-bold text-sm" title="缩小">−</button>
+            <span id="zoom-label" class="px-2 text-xs font-mono text-slate-600 min-w-[46px] text-center">100%</span>
+            <button id="btn-zoom-in" class="w-7 h-6 flex items-center justify-center rounded-md hover:bg-white text-slate-700 font-bold text-sm" title="放大">+</button>
+          </div>
+        </div>
+
+        <!-- 实时关键词搜索框 -->
+        <div class="relative flex items-center gap-2">
+          <div class="relative">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="搜索考点/关键词（如：连带、追偿、7-33）"
+              class="w-56 sm:w-64 pl-8 pr-7 py-1.5 text-xs bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:bg-white transition-all"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"></path>
+            </svg>
+            <button id="btn-clear-search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+          </div>
+          <span id="search-count" class="text-xs text-amber-700 font-medium hidden"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 思维导图主画布 -->
+  <main id="canvas-viewport" class="dot-grid-bg">
+    <div id="mindmap-stage">
+      <svg id="connections-svg"></svg>
+      <div id="mindmap-tree"></div>
+    </div>
+  </main>
+
+  <!-- 视图四：高频易混对比速记表 -->
+  <section id="comparison-view" class="hidden dot-grid-bg">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <!-- 顶部说明 -->
+      <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">高频易混对比速记表 · 第二章 特殊侵权行为</h2>
+          <p class="text-xs text-slate-500 mt-1">浓缩 7-23 至 7-53 核心考点，按“归责原则 / 责任形态 / 减免责梯度 / 顺口溜”四维速记。</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-semibold border border-rose-200">31个核心考点全覆盖</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">考前冲刺必背</span>
+        </div>
+      </div>
+
+      <!-- 1. 归责原则速查矩阵 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+          <h3 class="text-sm font-bold">一、归责原则速查矩阵（无过错 vs 过错推定 vs 过错责任）</h3>
+          <span class="text-xs text-slate-300">民法客观题最高频考点</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-stone-200">
+          <!-- 无过错 -->
+          <div class="p-4">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold mb-3">
+              无过错责任（原则上不问过错）
+            </div>
+            <ul class="space-y-2 text-xs text-slate-700 leading-relaxed">
+              <li><strong class="text-slate-900">7-23 监护人责任：</strong>尽到监护职责只能减轻，不能免责。</li>
+              <li><strong class="text-slate-900">7-26 用人单位 / 7-28 个人劳务：</strong>接受劳务方/用人单位对外无过错。</li>
+              <li><strong class="text-slate-900">7-34 产品责任：</strong>生产者、销售者对外无过错；生产者最终无过错。</li>
+              <li><strong class="text-slate-900">7-43 环境污染和生态破坏：</strong>无过错 + 因果关系举证倒置。</li>
+              <li><strong class="text-slate-900">7-46 饲养动物损害（原则）：</strong>一般饲养、违管、烈性犬、遗弃逃逸均无过错。</li>
+              <li><strong class="text-slate-900">7-48~50 高度危险责任：</strong>核设施、航空器、高危作业、高危物品。</li>
+              <li><strong class="text-slate-900">7-51 建筑物质量缺陷倒塌：</strong>建设单位与施工单位连带（证无缺陷除外）。</li>
+              <li><strong class="text-slate-900">7-52 公共道路妨碍通行物：</strong>行为人承担无过错责任。</li>
+            </ul>
+          </div>
+          <!-- 过错推定 -->
+          <div class="p-4">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
+              过错推定责任（自证无过错方免责）
+            </div>
+            <ul class="space-y-2 text-xs text-slate-700 leading-relaxed">
+              <li><strong class="text-slate-900">7-32 教育机构（无民）：</strong>无民事行为能力人在校受损，机构过错推定。</li>
+              <li><strong class="text-slate-900">7-40 医疗损害（3种法定情形）：</strong>违规范、隐匿拒提供病历、遗失伪造篡改销毁病历。</li>
+              <li><strong class="text-slate-900">7-46 动物园动物损害：</strong>动物园证尽管理职责免责。</li>
+              <li><strong class="text-slate-900">7-50 非法占有高危物：</strong>所有人/管理人未证尽高度注意义务的连带。</li>
+              <li><strong class="text-slate-900">7-51 建筑物脱落、坠落：</strong>所有人/管理人/使用人过错推定。</li>
+              <li><strong class="text-slate-900">7-52 物件致损（全系）：</strong>林木折断果实坠落、堆放物倒塌、道路管理人、公共场所施工、窨井等地下设施。</li>
+            </ul>
+          </div>
+          <!-- 过错责任 -->
+          <div class="p-4">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold mb-3">
+              过错责任（受害人举证证明过错）
+            </div>
+            <ul class="space-y-2 text-xs text-slate-700 leading-relaxed">
+              <li><strong class="text-slate-900">7-25 完民暂时丧失意识/失控：</strong>有过错（含醉酒、滥用麻精药品）担责；无过错适当补偿。</li>
+              <li><strong class="text-slate-900">7-29 网络侵权：</strong>通知规则、知道规则下平台过错连带。</li>
+              <li><strong class="text-slate-900">7-31 违反安全保障义务：</strong>未尽合理限度安保义务。</li>
+              <li><strong class="text-slate-900">7-32 教育机构（限民）：</strong>限制民事行为能力人在校受损，受害人举证机构有过错。</li>
+              <li><strong class="text-slate-900">7-34 产品责任（内部追偿）：</strong>有过错的销售者、运输/仓储第三人最终责任。</li>
+              <li><strong class="text-slate-900">7-39 医疗损害责任（一般）：</strong>未尽当时医疗水平诊疗义务或告知同意义务。</li>
+              <li><strong class="text-slate-900">7-53 高空抛物物业责任：</strong>未采取必要安全保障措施。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 责任形态大串联 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 相应责任 vs 补充责任 -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-stone-100 pb-2">二、“相应责任”4情形 vs “补充责任”2情形</h3>
+          <div class="bg-indigo-50/70 rounded-xl p-3.5 border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-800 mb-2">📌 侵权编“相应的责任”四大经典情形（7-33 必背）</div>
+            <p class="text-[11px] text-indigo-700 mb-2">规则：一人全责 + 另一人过错内相应责；总和不超损失；超付可向全责人追偿。</p>
+            <ol class="list-decimal list-inside space-y-1 text-xs text-slate-700">
+              <li><strong>委托监护：</strong>监护人全责 + 受托人有过错相应责</li>
+              <li><strong>教唆/帮助无/限民：</strong>教唆帮助人全责 + 监护人未尽职责相应责</li>
+              <li><strong>劳务派遣：</strong>用工单位全责 + 派遣单位有过错相应责</li>
+              <li><strong>承揽合同：</strong>承揽人全责 + 定作人定作/指示/选任有过错相应责</li>
+            </ol>
+            <p class="text-[11px] text-slate-500 mt-2">补充：机动车租赁/借用/擅驾（使用人责+所有人过错相应责）、未投保交强险主体分离（责任人全责+投保义务人限额内相应责）。</p>
+          </div>
+
+          <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-100">
+            <div class="text-xs font-bold text-emerald-800 mb-2">📌 “相应的补充责任”两大情形（均可向第三人追偿）</div>
+            <ol class="list-decimal list-inside space-y-1 text-xs text-slate-700">
+              <li><strong>7-31 安全保障义务人：</strong>第三人侵权，安保义务人未尽义务担相应补充责任。</li>
+              <li><strong>7-32 教育机构：</strong>第三人致无/限民学生损害，机构未尽管理职责担相应补充责任。</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- 连带责任 & 惩罚性赔偿 -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-800 border-b border-stone-100 pb-2">三、“连带责任”全梳理 & “惩罚性赔偿”2处</h3>
+          <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-100">
+            <div class="text-xs font-bold text-amber-800 mb-2">🔗 本章典型连带责任汇总</div>
+            <ul class="space-y-1.5 text-xs text-slate-700">
+              <li>• <strong>网络侵权（7-29）：</strong>通知后未及时措施（扩大部分连带）；知道/应知未采措施（直接连带）。</li>
+              <li>• <strong>机动车（7-38）：</strong>盗抢人与使用人分离连带；转让拼装/报废车所有转让人与受让人连带；挂靠人与被挂靠人连带。</li>
+              <li>• <strong>高危物品（7-50）：</strong>遗失抛弃交他人管理，所有人有过错与管理人连带；非法占有，所有人/管理人未证尽高度注意义务连带。</li>
+              <li>• <strong>建筑物倒塌（7-51）：</strong>工程质量缺陷，建设单位与施工单位连带。</li>
+            </ul>
+          </div>
+
+          <div class="bg-rose-50/70 rounded-xl p-3.5 border border-rose-100">
+            <div class="text-xs font-bold text-rose-800 mb-2">⚖️ 本章“惩罚性赔偿”仅两处（极易考多选/简答）</div>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700">
+              <li><strong>7-37 产品责任：</strong>明知缺陷仍生产/销售，或未依法采取有效补救措施，造成他人<strong>死亡或者健康严重损害</strong>。</li>
+              <li><strong>7-44 环境污染与生态破坏：</strong>违反法律规定<strong>故意</strong>污染环境、破坏生态造成<strong>严重后果</strong>。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 减免责事由梯度表 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-800 text-white">
+          <h3 class="text-sm font-bold">四、减免责事由梯度对比表（饲养动物 + 高度危险作业 + 医疗免责）</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-stone-100 text-slate-700 border-b border-stone-200">
+                <th class="py-2.5 px-4 font-bold w-40">模块</th>
+                <th class="py-2.5 px-4 font-bold w-48">具体类型</th>
+                <th class="py-2.5 px-4 font-bold">免责事由</th>
+                <th class="py-2.5 px-4 font-bold">减轻责任事由</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-slate-700">
+              <tr class="hover:bg-violet-50/40">
+                <td class="py-2.5 px-4 font-bold text-violet-700" rowspan="3">饲养动物 (7-47)</td>
+                <td class="py-2.5 px-4 font-semibold">① 一般饲养动物</td>
+                <td class="py-2.5 px-4">受害人<strong>故意或重大过失</strong>（可免或减）</td>
+                <td class="py-2.5 px-4">受害人故意或重大过失</td>
+              </tr>
+              <tr class="hover:bg-violet-50/40">
+                <td class="py-2.5 px-4 font-semibold">② 违管未采安全措施</td>
+                <td class="py-2.5 px-4 text-rose-600 font-medium">不可免责</td>
+                <td class="py-2.5 px-4">仅受害人<strong>故意</strong>可减轻</td>
+              </tr>
+              <tr class="hover:bg-violet-50/40">
+                <td class="py-2.5 px-4 font-semibold">③ 禁养烈性犬等危险动物</td>
+                <td class="py-2.5 px-4 text-rose-700 font-bold" colspan="2">绝对无免责、无减轻（最重）</td>
+              </tr>
+              <tr class="hover:bg-rose-50/40">
+                <td class="py-2.5 px-4 font-bold text-rose-700" rowspan="3">高度危险作业 (7-49)</td>
+                <td class="py-2.5 px-4 font-semibold">① 民用核设施</td>
+                <td class="py-2.5 px-4"><strong>战争、武装冲突、暴乱</strong>等情形 或 <strong>受害人故意</strong></td>
+                <td class="py-2.5 px-4 text-slate-400">无</td>
+              </tr>
+              <tr class="hover:bg-rose-50/40">
+                <td class="py-2.5 px-4 font-semibold">② 民用航空器</td>
+                <td class="py-2.5 px-4">仅<strong>受害人故意</strong></td>
+                <td class="py-2.5 px-4 text-slate-400">无</td>
+              </tr>
+              <tr class="hover:bg-rose-50/40">
+                <td class="py-2.5 px-4 font-semibold">③ 高空/高压/地下挖掘/高速轨道</td>
+                <td class="py-2.5 px-4"><strong>受害人故意</strong> 或 <strong>不可抗力</strong></td>
+                <td class="py-2.5 px-4">受害人<strong>重大过失</strong></td>
+              </tr>
+              <tr class="hover:bg-emerald-50/40">
+                <td class="py-2.5 px-4 font-bold text-emerald-700">医疗损害 (7-41)</td>
+                <td class="py-2.5 px-4 font-semibold">医疗机构 3 项免责</td>
+                <td class="py-2.5 px-4" colspan="2">
+                  ① 患者/近亲属不配合规范诊疗（机构有过错担相应责）；② 抢救生命垂危等紧急情况已尽合理义务；③ 限于当时医疗水平难以诊疗。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. 顺口溜记忆口诀卡片 -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">五、法硕背诵顺口溜记忆口诀</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-800 mb-1">🎓 教育机构责任（7-32）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>无民推定限民错，第三人来全补充</strong>；无论无民或限民，赔后追偿第三人。”</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-100">
+            <div class="text-xs font-bold text-rose-800 mb-1">☢️ 高度危险作业免责（7-49）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>核战故、航仅故，高危故抗重可减</strong>。”（核=战争/冲突/暴乱+故意；航=仅故意；高空高压等=故意/不可抗力免，重大过失减）</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-violet-50 border border-violet-100">
+            <div class="text-xs font-bold text-violet-800 mb-1">🐕 饲养动物三档梯度（7-47）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>动物一般故重减，违管仅故轻，烈犬绝不免</strong>；动物园里看管理，过错推定最轻浅。”</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100">
+            <div class="text-xs font-bold text-amber-800 mb-1">🤝 相应责任四大金刚（7-33）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>委监、教帮、派遣、承揽</strong>；一人全责一相应，总和不超可追偿。”</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-100">
+            <div class="text-xs font-bold text-teal-800 mb-1">🌿 生态赔偿范围（7-45）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>二损三费</strong>：期间服务损+永久功能损；调查评估费+清除修复费+防止扩大费。”</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
+            <div class="text-xs font-bold text-slate-800 mb-1">🏢 建筑物与高空抛物（7-51/53）</div>
+            <p class="text-xs text-slate-700 leading-relaxed">“<strong>倒塌建施连带责，脱落坠落推过错</strong>；高空抛物公安查，难查使用人补偿，物业未保担安保。”</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部记忆口诀提示条 -->
+  <footer id="mnemonic-bar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[94vw] sm:max-w-2xl bg-slate-900/92 backdrop-blur text-white px-4 py-2 rounded-full shadow-lg flex items-center gap-3 text-xs border border-slate-700">
+    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-bold text-[11px] shrink-0">记忆口诀</span>
+    <span id="mnemonic-text" class="truncate sm:whitespace-normal font-medium text-slate-100">无民推定限民错，第三人来全补充（7-32 教育机构责任）</span>
+    <button id="btn-next-mnemonic" class="shrink-0 text-amber-300 hover:text-amber-200 font-semibold ml-1" title="下一条口诀">换一条 →</button>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 完整知识点树形数据（100% 精准覆盖 7-23 至 7-53 全部 31 个考点）
+    // =========================================================================
+    const COLORS = {
+      sec1: { main: '#3B5998', bg: '#EEF2FF', border: '#6366F1', line: '#818CF8' }, // 深蓝/靛青
+      prod: { main: '#E05A47', bg: '#FEF2F2', border: '#E05A47', line: '#F87171' }, // 珊瑚红
+      car:  { main: '#D97706', bg: '#FFFBEB', border: '#D97706', line: '#FBBF24' }, // 橙琥珀
+      med:  { main: '#059669', bg: '#ECFDF5', border: '#059669', line: '#34D399' }, // 翠绿
+      env:  { main: '#0D9488', bg: '#F0FDFA', border: '#0D9488', line: '#2DD4BF' }, // 青绿
+      pet:  { main: '#7C3AED', bg: '#F5F3FF', border: '#7C3AED', line: '#A78BFA' }, // 紫罗兰
+      high: { main: '#E11D48', bg: '#FFF1F2', border: '#E11D48', line: '#FB7185' }, // 玫红
+      bldg: { main: '#475569', bg: '#F8FAFC', border: '#475569', line: '#94A3B8' }  // 深青灰
+    };
+
+    const BADGE_STYLES = {
+      '无过错': 'bg-rose-100 text-rose-700 border-rose-200',
+      '过错推定': 'bg-amber-100 text-amber-800 border-amber-200',
+      '过错责任': 'bg-indigo-100 text-indigo-700 border-indigo-200',
+      '过错推定/过错': 'bg-amber-100 text-amber-800 border-amber-200',
+      '二元归责：无过错为主': 'bg-rose-100 text-rose-700 border-rose-200',
+      '原则无过错 / 动物园过错推定': 'bg-violet-100 text-violet-700 border-violet-200',
+      '替代责任': 'bg-blue-100 text-blue-700 border-blue-200',
+      '连带责任': 'bg-orange-100 text-orange-800 border-orange-200',
+      '不真正连带': 'bg-orange-100 text-orange-800 border-orange-200',
+      '相应责任': 'bg-purple-100 text-purple-700 border-purple-200',
+      '补充责任': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      '举证倒置': 'bg-teal-100 text-teal-800 border-teal-200',
+      '2015简答': 'bg-red-600 text-white border-red-600',
+      '高频重点': 'bg-amber-500 text-white border-amber-500'
+    };
+
+    const FULL_DATA = {
+      id: 'root',
+      title: '第二章 特殊侵权行为',
+      subtitle: '法硕民法学 · 考点 7-23 ~ 7-53（共31个考点）',
+      type: 'root',
+      children: [
+        // ==================== 第一节 ====================
+        {
+          id: 'sec1',
+          title: '第一节 责任主体的特殊规定',
+          subtitle: '7-23 ~ 7-33（11个考点）',
+          type: 'section',
+          theme: 'sec1',
+          children: [
+            {
+              id: 'p-7-23', code: '7-23', title: '监护人责任',
+              badges: ['无过错', '替代责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-23-1', title: '含义：无/限民致人损害，由监护人担责', type: 'detail' },
+                {
+                  id: '7-23-2', title: '4大特征', type: 'detail',
+                  children: [
+                    { id: '7-23-2-1', title: '1. 替代责任（行为主体=被监护人，责任主体=监护人）', type: 'detail' },
+                    { id: '7-23-2-2', title: '2. 无过错责任（尽到监护职责只能减轻，不能免责）', type: 'detail' },
+                    { id: '7-23-2-3', title: '3. 委托监护：监护人担全部责任；受托人有过错，担相应责任', type: 'detail' },
+                    { id: '7-23-2-4', title: '4. 财产先付：有财产的先从本人财产支付，不足由监护人补足（责任主体仍是监护人）', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+            {
+              id: 'p-7-24', code: '7-24', title: '非法使被监护人脱离监护的赔偿请求权',
+              badges: [], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-24-1', title: '财产损失：为恢复监护状态支出的合理费用', type: 'detail' },
+                { id: '7-24-2', title: '精神损害：致父母子女或近亲属关系严重损害，可请求精神损害赔偿', type: 'detail' },
+                { id: '7-24-3', title: '死亡赔偿：脱离期间死亡，近亲属监护人可同时请求人身损害+监护关系受侵害损失', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-25', code: '7-25', title: '完全民事行为能力人暂时丧失意识/失控',
+              badges: ['过错责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-25-1', title: '有过错担责：①自身有过错 ②因醉酒、滥用麻醉/精神药品导致', type: 'detail' },
+                { id: '7-25-2', title: '无过错补偿：根据行为人经济状况适当补偿', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-26', code: '7-26', title: '用人单位责任',
+              badges: ['无过错', '替代责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-26-1', title: '含义：工作人员因执行工作任务致损，用人单位担责', type: 'detail' },
+                { id: '7-26-2', title: '4大特征：①替代责任 ②无过错责任 ③存在隶属、管理等特定关系 ④因执行职务致害产生', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-27', code: '7-27', title: '劳务派遣责任',
+              badges: ['相应责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-27-1', title: '用工单位：承担全部侵权责任', type: 'detail' },
+                { id: '7-27-2', title: '劳务派遣单位：有过错（不当选派、未依法培训等），担相应责任', type: 'detail' },
+                { id: '7-27-3', title: '内部关系：实际赔付总和不超受害人损失；派遣单位超付可向用工单位追偿（另有约定除外）', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-28', code: '7-28', title: '个人劳务使用人责任',
+              badges: ['无过错'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-28-1', title: '雇员致人损害：接受劳务方担无过错责任；可向故意或重大过失的提供劳务方追偿', type: 'detail' },
+                { id: '7-28-2', title: '雇员自身受损：双方按过错分担损失', type: 'detail' },
+                { id: '7-28-3', title: '第三人致雇员受损：可请求第三人担侵权责任，也可请求接受劳务方补偿（补偿后可向第三人追偿）', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-29', code: '7-29', title: '网络侵权责任',
+              badges: ['连带责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-29-1', title: '自己侵权：网络用户、网络服务提供者利用网络侵权的，自担责', type: 'detail' },
+                { id: '7-29-2', title: '通知规则（避风港）：未及时采必要措施，对损害扩大部分连带', type: 'detail' },
+                { id: '7-29-3', title: '知道规则（红旗）：知道或应当知道侵权未采必要措施，直接连带', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-30', code: '7-30', title: '通知规则下平台责任流程（5步）',
+              badges: [], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-30-1', title: '①侵权通知：权利人提供初步证据+真实身份信息，通知删/屏/断链', type: 'detail' },
+                { id: '7-30-2', title: '②网站责任：及时转送并采必要措施；未及时采取对扩大部分连带', type: 'detail' },
+                { id: '7-30-3', title: '③用户声明：提交不侵权初步证据+真实身份信息', type: 'detail' },
+                { id: '7-30-4', title: '④反通知规则：转送声明并告知投诉/起诉；合理期限内未收到投诉/起诉通知应及时终止措施', type: 'detail' },
+                { id: '7-30-5', title: '⑤错误通知：造成用户或平台损害，权利人担侵权责任', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-31', code: '7-31', title: '违反安全保障义务责任',
+              badges: ['过错责任', '补充责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-31-1', title: '主体：宾馆、商场、银行、车站、机场、体育场馆、娱乐场所等经营者、管理者或群众性活动组织者', type: 'detail' },
+                { id: '7-31-2', title: '①自己未尽义务：直接承担侵权责任', type: 'detail' },
+                { id: '7-31-3', title: '②第三人侵权：第三人担责；安保义务人未尽义务担相应补充责任，赔后可向第三人追偿', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-32', code: '7-32', title: '教育机构侵权责任',
+              badges: ['过错推定/过错', '补充责任'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-32-1', title: '自己不作为（无民）：过错推定（证明尽到教育、管理职责免责）', type: 'detail' },
+                { id: '7-32-2', title: '自己不作为（限民）：过错责任（受害人举证机构未尽职责）', type: 'detail' },
+                { id: '7-32-3', title: '第三人致害（无/限民均同）：第三人担责；机构未尽管理职责担相应补充责任，可向第三人追偿', type: 'detail' }
+              ]
+            },
+            {
+              id: 'p-7-33', code: '7-33', title: '侵权编“相应的责任”总结',
+              badges: ['高频重点'], type: 'point', theme: 'sec1',
+              children: [
+                { id: '7-33-1', title: '4条规则：①共同责任(2人以上) ②一人全责+另一人过错内相应责 ③总和不超损失 ④超范围可向全责人追偿', type: 'detail' },
+                { id: '7-33-2', title: '4大情形：①委托监护（监护人全+受托人相应）②教唆帮助无/限民（教唆帮助人全+监护人相应）③劳务派遣（用工单位全+派遣单位相应）④承揽（承揽人全+定作人指示/选任过错相应）', type: 'detail' }
+              ]
+            }
+          ]
+        },
+
+        // ==================== 第二节 ====================
+        {
+          id: 'sec2',
+          title: '第二节 具体侵权行为类型',
+          subtitle: '7-34 ~ 7-53（7大类 · 20个考点）',
+          type: 'section',
+          theme: 'bldg',
+          children: [
+            // 一、产品责任
+            {
+              id: 'cat-prod', title: '一、产品责任', subtitle: '7-34 ~ 7-37',
+              type: 'section', theme: 'prod',
+              children: [
+                {
+                  id: 'p-7-34', code: '7-34', title: '归责原则',
+                  badges: ['二元归责：无过错为主'], type: 'point', theme: 'prod',
+                  children: [
+                    { id: '7-34-1', title: '无过错：生产者与销售者对外责任；生产者最终责任', type: 'detail' },
+                    { id: '7-34-2', title: '过错：有过错销售者最终责任；有过错第三人（运输/仓储者）最终责任', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-35', code: '7-35', title: '构成要件',
+                  badges: ['2015简答'], type: 'point', theme: 'prod',
+                  children: [
+                    { id: '7-35-1', title: '三客观：产品有缺陷（不合理危险/不符国标行标）+ 损害事实 + 因果关系', type: 'detail' },
+                    { id: '7-35-2', title: '无主观：无过错责任，不考虑主观过错', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-36', code: '7-36', title: '责任主体',
+                  badges: [], type: 'point', theme: 'prod',
+                  children: [
+                    { id: '7-36-1', title: '对外主体：生产者或销售者（择一或同时请求）', type: 'detail' },
+                    { id: '7-36-2', title: '最终主体：生产者 / 有过错销售者 / 有过错第三人（运输、仓储）', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-37', code: '7-37', title: '责任形式',
+                  badges: ['2015简答'], type: 'point', theme: 'prod',
+                  children: [
+                    { id: '7-37-1', title: '通用：①赔偿损失 ②危及安全：停止侵害、排除妨碍、消除危险', type: 'detail' },
+                    { id: '7-37-2', title: '特别：③警示召回补救（停售/警示/召回，不力致扩大担责）④惩罚性赔偿（明知缺陷仍产销或未有效补救，致死亡或健康严重损害）', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+
+            // 二、机动车交通事故责任
+            {
+              id: 'cat-car', title: '二、机动车交通事故责任', subtitle: '7-38',
+              type: 'section', theme: 'car',
+              children: [
+                {
+                  id: 'p-7-38', code: '7-38', title: '责任主体具体规定（9种情形）',
+                  badges: ['高频重点'], type: 'point', theme: 'car',
+                  children: [
+                    {
+                      id: '7-38-g1', title: '所有人与使用人不一致（3种）', type: 'detail',
+                      children: [
+                        { id: '7-38-1', title: '1. 租赁借用等经允许：使用人担责；所有人/管理人有过错担相应责', type: 'detail' },
+                        { id: '7-38-2', title: '2. 擅自驾驶：使用人担责；所有人/管理人有过错担相应责（法定除外）', type: 'detail' },
+                        { id: '7-38-3', title: '3. 盗抢车：盗抢人担责；与使用人非同一人则连带；交强险垫付抢救费可追偿', type: 'detail' }
+                      ]
+                    },
+                    {
+                      id: '7-38-g2', title: '所有权转移（2种）', type: 'detail',
+                      children: [
+                        { id: '7-38-4', title: '4. 交付未登记：受让人担责', type: 'detail' },
+                        { id: '7-38-5', title: '5. 转让拼装/报废车：所有转让人与受让人连带', type: 'detail' }
+                      ]
+                    },
+                    {
+                      id: '7-38-g3', title: '其他特殊情形（4种）', type: 'detail',
+                      children: [
+                        { id: '7-38-6', title: '6. 挂靠车：挂靠人与被挂靠人连带', type: 'detail' },
+                        { id: '7-38-7', title: '7. 好意同乘（非营运无偿搭乘）：应当减轻责任（故意/重大过失除外）', type: 'detail' },
+                        { id: '7-38-8', title: '8. 驾驶人离车被本车撞压（自身过错）：交强险、商业三者险不支持；可依车上人员险', type: 'detail' },
+                        { id: '7-38-9', title: '9. 未投保交强险且主体分离：责任人全责；投保义务人在交强险限额内担相应责', type: 'detail' }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+
+            // 三、医疗损害责任
+            {
+              id: 'cat-med', title: '三、医疗损害责任', subtitle: '7-39 ~ 7-42',
+              type: 'section', theme: 'med',
+              children: [
+                {
+                  id: 'p-7-39', code: '7-39', title: '构成要件',
+                  badges: ['过错责任'], type: 'point', theme: 'med',
+                  children: [
+                    { id: '7-39-1', title: '主体：医务人员(行为主体) vs 医疗机构(责任主体)', type: 'detail' },
+                    { id: '7-39-2', title: '四要件：违法医疗行为 + 非正常损害 + 因果关系 + 主观过错', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-40', code: '7-40', title: '过错情形（3种）',
+                  badges: ['过错推定'], type: 'point', theme: 'med',
+                  children: [
+                    { id: '7-40-1', title: '实质过错：未尽当时医疗水平诊疗义务', type: 'detail' },
+                    { id: '7-40-2', title: '程序过错：未尽告知同意义务', type: 'detail' },
+                    { id: '7-40-3', title: '推定过错(3种)：①违法律/法规/规章/诊疗规范 ②隐匿或拒提供病历 ③遗失/伪造/篡改/违法销毁病历', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-41', code: '7-41', title: '不担责情形（3种免责）',
+                  badges: [], type: 'point', theme: 'med',
+                  children: [
+                    { id: '7-41-1', title: '①患者/近亲属不配合规范诊疗（机构也有过错担相应责）', type: 'detail' },
+                    { id: '7-41-2', title: '②抢救生命垂危等紧急情况已尽合理义务', type: 'detail' },
+                    { id: '7-41-3', title: '③限于当时医疗水平难以诊疗', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-42', code: '7-42', title: '医疗产品责任',
+                  badges: ['不真正连带'], type: 'point', theme: 'med',
+                  children: [
+                    { id: '7-42-1', title: '药品/消毒产品/医疗器械缺陷或不合格血液：可向持有人/生产者/血液机构或医疗机构请求；医疗机构赔后追偿', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+
+            // 四、环境污染和生态破坏责任
+            {
+              id: 'cat-env', title: '四、环境污染和生态破坏责任', subtitle: '7-43 ~ 7-45',
+              type: 'section', theme: 'env',
+              children: [
+                {
+                  id: 'p-7-43', code: '7-43', title: '构成要件',
+                  badges: ['无过错', '举证倒置'], type: 'point', theme: 'env',
+                  children: [
+                    { id: '7-43-1', title: '污染/破坏行为（未超标致损也构成）+ 损害事实 + 因果关系（举证责任倒置：行为人自证免责及无因果）+ 无主观', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-44', code: '7-44', title: '责任承担',
+                  badges: [], type: 'point', theme: 'env',
+                  children: [
+                    { id: '7-44-1', title: '第三人过错：可找侵权人或第三人，侵权人赔后追偿', type: 'detail' },
+                    { id: '7-44-2', title: '数人侵权：按污染物种类、浓度、排放量，破坏方式、范围、程度及作用大小确定', type: 'detail' },
+                    { id: '7-44-3', title: '修复责任：合理期限修复；不修复的机关/组织代修复，费用由侵权人负担', type: 'detail' },
+                    { id: '7-44-4', title: '惩罚性赔偿：违法故意污染破坏造成严重后果', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-45', code: '7-45', title: '生态损害赔偿范围（2损失+3费用）',
+                  badges: [], type: 'point', theme: 'env',
+                  children: [
+                    { id: '7-45-1', title: '2损失：①修复期间服务功能丧失 ②生态功能永久性损害', type: 'detail' },
+                    { id: '7-45-2', title: '3费用：③调查鉴定评估费 ④清除污染与修复费 ⑤防止损害发生扩大合理费', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+
+            // 五、饲养动物损害责任
+            {
+              id: 'cat-pet', title: '五、饲养动物损害责任', subtitle: '7-46 ~ 7-47',
+              type: 'section', theme: 'pet',
+              children: [
+                {
+                  id: 'p-7-46', code: '7-46', title: '归责原则',
+                  badges: ['原则无过错 / 动物园过错推定'], type: 'point', theme: 'pet',
+                  children: [
+                    { id: '7-46-1', title: '原则无过错（第三人过错可找饲养人或第三人，赔后追偿）；例外动物园过错推定', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-47', code: '7-47', title: '具体类型（5档梯度）',
+                  badges: ['高频重点'], type: 'point', theme: 'pet',
+                  children: [
+                    { id: '7-47-1', title: '①一般饲养：无过错；受害人故意或重大过失可免/减', type: 'detail' },
+                    { id: '7-47-2', title: '②违管未采安全措施（加重）：仅受害人故意可减轻（不可免）', type: 'detail' },
+                    { id: '7-47-3', title: '③禁养烈性犬等危险动物（最重）：绝对无免责', type: 'detail' },
+                    { id: '7-47-4', title: '④动物园（减轻）：过错推定，证尽管理职责免责', type: 'detail' },
+                    { id: '7-47-5', title: '⑤遗弃、逃逸动物：原饲养人/管理人担责', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+
+            // 六、高度危险责任
+            {
+              id: 'cat-high', title: '六、高度危险责任', subtitle: '7-48 ~ 7-50',
+              type: 'section', theme: 'high',
+              children: [
+                {
+                  id: 'p-7-48', code: '7-48', title: '4大特征',
+                  badges: ['无过错'], type: 'point', theme: 'high',
+                  children: [
+                    { id: '7-48-1', title: '危险责任、合法行为责任、无过错责任、自己责任', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-49', code: '7-49', title: '高度危险作业（3类免责对比）',
+                  badges: ['无过错', '高频重点'], type: 'point', theme: 'high',
+                  children: [
+                    { id: '7-49-1', title: '民用核设施（营运单位）：免责=战争/武装冲突/暴乱或受害人故意', type: 'detail' },
+                    { id: '7-49-2', title: '民用航空器（经营者）：免责=仅受害人故意', type: 'detail' },
+                    { id: '7-49-3', title: '高空/高压/地下挖掘/高速轨道（经营者）：免责=受害人故意或不可抗力；减轻=受害人重大过失', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-50', code: '7-50', title: '高度危险物品（4类）',
+                  badges: ['无过错', '连带责任'], type: 'point', theme: 'high',
+                  children: [
+                    { id: '7-50-1', title: '①占有/使用（易燃易爆剧毒高放射强腐蚀高致病）：免责=受害人故意或不可抗力；减轻=重大过失', type: 'detail' },
+                    { id: '7-50-2', title: '②遗失/抛弃：所有人担责；交他人管理由管理人担责，所有人有过错连带', type: 'detail' },
+                    { id: '7-50-3', title: '③非法占有：非法占有人担责；所有人/管理人未证尽高度注意义务的连带', type: 'detail' },
+                    { id: '7-50-4', title: '④未经许可进入高危区：管理人证已采足够安全措施+充分警示，可减免', type: 'detail' }
+                  ]
+                }
+              ]
+            },
+
+            // 七、建筑物和物件损害责任
+            {
+              id: 'cat-bldg', title: '七、建筑物和物件损害责任', subtitle: '7-51 ~ 7-53',
+              type: 'section', theme: 'bldg',
+              children: [
+                {
+                  id: 'p-7-51', code: '7-51', title: '建筑物/构筑物等致损',
+                  badges: ['连带责任', '过错推定'], type: 'point', theme: 'bldg',
+                  children: [
+                    { id: '7-51-1', title: '工程质量缺陷倒塌塌陷：建设单位与施工单位连带（证无缺陷除外），可追偿', type: 'detail' },
+                    { id: '7-51-2', title: '其他原因倒塌塌陷：所有人/管理人/使用人或第三人担责', type: 'detail' },
+                    { id: '7-51-3', title: '脱落、坠落：所有人/管理人/使用人过错推定，赔后可向其他责任人追偿', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-52', code: '7-52', title: '物件致损（空中+地面+地下）',
+                  badges: ['过错推定'], type: 'point', theme: 'bldg',
+                  children: [
+                    { id: '7-52-1', title: '空中①：林木折断/倾倒/果实坠落（过错推定）', type: 'detail' },
+                    { id: '7-52-2', title: '地面②：堆放物倒塌/滚落/滑落（过错推定）', type: 'detail' },
+                    { id: '7-52-3', title: '地面③：公共道路妨碍通行物（行为人担责/无过错；道路管理人未证尽清理防护警示义务担相应责/过错推定）', type: 'detail' },
+                    { id: '7-52-4', title: '地下④：公共场所/道路挖掘修缮施工（施工人未证设明显标志和安全措施/过错推定）', type: 'detail' },
+                    { id: '7-52-5', title: '地下⑤：窨井等地下设施（管理人过错推定）', type: 'detail' }
+                  ]
+                },
+                {
+                  id: 'p-7-53', code: '7-53', title: '高空抛物致损（4方责任）',
+                  badges: ['高频重点'], type: 'point', theme: 'bldg',
+                  children: [
+                    { id: '7-53-1', title: '①公安等机关：依法及时调查查清责任人', type: 'detail' },
+                    { id: '7-53-2', title: '②侵权人：依法承担侵权责任', type: 'detail' },
+                    { id: '7-53-3', title: '③可能加害的建筑物使用人：难查清时除自证清白外给予补偿，补偿后可追偿', type: 'detail' },
+                    { id: '7-53-4', title: '④建筑物管理人（物业等）：未采必要安保措施，担未履行安保义务侵权责任', type: 'detail' }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // 底部轮播记忆口诀
+    const MNEMONICS = [
+      '无民推定限民错，第三人来全补充（7-32 教育机构责任）',
+      '核战故、航仅故，高危故抗重可减（7-49 高度危险作业免责）',
+      '动物一般故重减，违管仅故轻，烈犬绝不免（7-47 饲养动物三档梯度）',
+      '相应责任四大金刚：委监、教帮、派遣、承揽（7-33 必背）',
+      '惩罚性赔偿仅两处：产品明知致死伤 + 环境故意严重果（7-37 / 7-44）',
+      '倒塌建施连带责，脱落坠落推过错；物件致损全推错（7-51 / 7-52）',
+      '生态赔偿二损三费：期间服务+永久损，调查+修复+防扩费（7-45）'
+    ];
+
+    // =========================================================================
+    // 2. 应用状态管理
+    // =========================================================================
+    const state = {
+      currentView: 'all', // 'all' | 'sec1' | 'sec2' | 'table'
+      collapsedIds: new Set(),
+      revealedIds: new Set(),
+      maskMode: false,
+      searchQuery: '',
+      scale: 0.9,
+      panX: 30,
+      panY: 30,
+      mnemonicIdx: 0
+    };
+
+    // 默认全景视图下，先折叠三级细节（仅展开到考点层），让初始画面清爽易览
+    function setInitialCollapse(data) {
+      state.collapsedIds.clear();
+      function walk(node) {
+        if (node.type === 'point' && node.children && node.children.length > 0) {
+          state.collapsedIds.add(node.id);
+        }
+        if (node.children) node.children.forEach(walk);
+      }
+      walk(data);
+    }
+
+    // 获取当前视图对应的数据子树
+    function getActiveRoot() {
+      if (state.currentView === 'sec1') return FULL_DATA.children[0];
+      if (state.currentView === 'sec2') return FULL_DATA.children[1];
+      return FULL_DATA;
+    }
+
+    // =========================================================================
+    // 3. DOM 渲染与平滑贝塞尔曲线连线
+    // =========================================================================
+    const viewportEl = document.getElementById('canvas-viewport');
+    const stageEl = document.getElementById('mindmap-stage');
+    const treeContainerEl = document.getElementById('mindmap-tree');
+    const svgEl = document.getElementById('connections-svg');
+    const comparisonViewEl = document.getElementById('comparison-view');
+    const toolbarEl = document.getElementById('mindmap-toolbar');
+
+    // 计算节点总后代数（用于折叠角标）
+    function countDescendants(node) {
+      if (!node.children || node.children.length === 0) return 0;
+      let total = node.children.length;
+      for (const c of node.children) {
+        total += countDescendants(c);
+      }
+      return total;
+    }
+
+    // 高亮搜索关键词
+    function highlightText(text, query) {
+      if (!query) return escapeHtml(text);
+      const safeText = escapeHtml(text);
+      const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${safeQuery})`, 'gi');
+      return safeText.replace(regex, '<mark class="search-mark">$1</mark>');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // 递归构建思维导图 DOM
+    function buildTreeDOM(node, depth = 0, parentTheme = 'sec1') {
+      const themeKey = node.theme || parentTheme;
+      const palette = COLORS[themeKey] || COLORS.sec1;
+      const hasChildren = node.children && node.children.length > 0;
+      const isCollapsed = hasChildren && state.collapsedIds.has(node.id);
+      const isLeaf = !hasChildren;
+
+      const branchEl = document.createElement('div');
+      branchEl.className = 'tree-branch';
+      branchEl.dataset.branchId = node.id;
+
+      // 节点卡片
+      const cardEl = document.createElement('div');
+      cardEl.dataset.nodeId = node.id;
+      cardEl.dataset.theme = themeKey;
+
+      const query = state.searchQuery.trim();
+      const fullText = `${node.code || ''} ${node.title || ''} ${node.subtitle || ''} ${(node.badges || []).join(' ')}`;
+      const isMatch = query.length > 0 && fullText.toLowerCase().includes(query.toLowerCase());
+
+      if (node.type === 'root') {
+        cardEl.className = `mm-node mm-node-root ${isMatch ? 'search-match' : ''}`;
+        cardEl.innerHTML = `
+          <div class="text-base font-bold tracking-wide">${highlightText(node.title, query)}</div>
+          <div class="text-xs text-slate-300 mt-1">${highlightText(node.subtitle || '', query)}</div>
+        `;
+      } else if (node.type === 'section') {
+        cardEl.className = `mm-node mm-node-section ${isMatch ? 'search-match' : ''}`;
+        cardEl.style.backgroundColor = palette.main;
+        cardEl.innerHTML = `
+          <div class="text-sm font-bold leading-snug">${highlightText(node.title, query)}</div>
+          ${node.subtitle ? `<div class="text-[11px] opacity-85 mt-0.5 font-normal">${highlightText(node.subtitle, query)}</div>` : ''}
+        `;
+      } else if (node.type === 'point') {
+        cardEl.className = `mm-node mm-node-point ${isMatch ? 'search-match' : ''}`;
+        cardEl.style.borderLeftColor = palette.main;
+        const badgesHtml = (node.badges || []).map(b => {
+          const cls = BADGE_STYLES[b] || 'bg-slate-100 text-slate-700 border-slate-200';
+          return `<span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${cls}">${highlightText(b, query)}</span>`;
+        }).join('');
+        cardEl.innerHTML = `
+          <div class="flex items-start gap-1.5">
+            <span class="px-1.5 py-0.5 rounded text-[11px] font-bold text-white shrink-0" style="background-color:${palette.main}">${highlightText(node.code, query)}</span>
+            <span class="text-[13px] font-bold text-slate-800 leading-snug">${highlightText(node.title, query)}</span>
+          </div>
+          ${badgesHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${badgesHtml}</div>` : ''}
+        `;
+      } else {
+        // detail / leaf
+        const isMaskedNode = isLeaf;
+        const isRevealed = state.revealedIds.has(node.id);
+        cardEl.className = `mm-node mm-node-detail ${isMaskedNode ? 'mm-node-masked' : ''} ${isRevealed ? 'revealed' : ''} ${isMatch ? 'search-match' : ''}`;
+        cardEl.style.borderLeft = `3px solid ${palette.line}`;
+        cardEl.innerHTML = `
+          <div class="${isMaskedNode ? 'mm-leaf-content' : ''}">
+            ${highlightText(node.title, query)}
+          </div>
+        `;
+      }
+
+      // 折叠角标
+      if (isCollapsed) {
+        const badge = document.createElement('span');
+        badge.className = 'collapse-badge';
+        badge.style.backgroundColor = palette.main;
+        badge.textContent = `+${node.children.length}`;
+        badge.title = `点击展开 ${node.children.length} 个子节点`;
+        cardEl.appendChild(badge);
+      }
+
+      // 节点点击事件
+      cardEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (hasChildren) {
+          if (state.collapsedIds.has(node.id)) {
+            state.collapsedIds.delete(node.id);
+          } else {
+            state.collapsedIds.add(node.id);
+          }
+          renderMindMap();
+        } else if (state.maskMode) {
+          // 背诵遮罩模式下点击叶节点翻开/重新遮挡
+          if (state.revealedIds.has(node.id)) {
+            state.revealedIds.delete(node.id);
+            cardEl.classList.remove('revealed');
+          } else {
+            state.revealedIds.add(node.id);
+            cardEl.classList.add('revealed');
+          }
+        }
+      });
+
+      branchEl.appendChild(cardEl);
+
+      // 渲染子节点
+      if (hasChildren && !isCollapsed) {
+        const childrenWrap = document.createElement('div');
+        childrenWrap.className = 'tree-children';
+        if (depth === 0) childrenWrap.classList.add('level-1-children');
+        else if (depth === 1) childrenWrap.classList.add('level-2-children');
+
+        for (const child of node.children) {
+          childrenWrap.appendChild(buildTreeDOM(child, depth + 1, themeKey));
+        }
+        branchEl.appendChild(childrenWrap);
+      }
+
+      return branchEl;
+    }
+
+    // 计算元素相对于 stage 的精确坐标（不受 CSS scale 影响）
+    function getRelativePos(el, ancestor) {
+      let x = 0;
+      let y = 0;
+      let curr = el;
+      while (curr && curr !== ancestor) {
+        x += curr.offsetLeft;
+        y += curr.offsetTop;
+        curr = curr.offsetParent;
+      }
+      return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+    }
+
+    // 绘制平滑三次贝塞尔曲线连线
+    function drawConnections() {
+      const stageW = stageEl.scrollWidth;
+      const stageH = stageEl.scrollHeight;
+      svgEl.setAttribute('width', stageW);
+      svgEl.setAttribute('height', stageH);
+      svgEl.innerHTML = '';
+
+      const branches = treeContainerEl.querySelectorAll('.tree-branch');
+      const frag = document.createDocumentFragment();
+
+      branches.forEach(branch => {
+        const parentCard = branch.firstElementChild;
+        const childrenWrap = branch.children[1];
+        if (!parentCard || !childrenWrap) return;
+
+        const pPos = getRelativePos(parentCard, stageEl);
+        const startX = pPos.x + pPos.width;
+        const startY = pPos.y + pPos.height / 2;
+
+        Array.from(childrenWrap.children).forEach(childBranch => {
+          const childCard = childBranch.firstElementChild;
+          if (!childCard) return;
+
+          const cPos = getRelativePos(childCard, stageEl);
+          const endX = cPos.x;
+          const endY = cPos.y + cPos.height / 2;
+
+          const themeKey = childCard.dataset.theme || 'sec1';
+          const strokeColor = (COLORS[themeKey] && COLORS[themeKey].line) || '#94A3B8';
+
+          const midX = startX + (endX - startX) * 0.52;
+          const d = `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', strokeColor);
+          path.setAttribute('stroke-width', '2');
+          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('opacity', '0.75');
+          frag.appendChild(path);
+        });
+      });
+
+      svgEl.appendChild(frag);
+    }
+
+    function renderMindMap() {
+      const rootNode = getActiveRoot();
+      treeContainerEl.innerHTML = '';
+      treeContainerEl.appendChild(buildTreeDOM(rootNode, 0, rootNode.theme || 'sec1'));
+
+      if (state.maskMode) {
+        treeContainerEl.classList.add('mask-active');
+      } else {
+        treeContainerEl.classList.remove('mask-active');
+      }
+
+      // 下一帧绘制连线，确保浏览器完成布局计算
+      requestAnimationFrame(() => {
+        drawConnections();
+      });
+    }
+
+    // =========================================================================
+    // 4. 画布拖拽平移与滚轮缩放
+    // =========================================================================
+    function applyTransform() {
+      stageEl.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      document.getElementById('zoom-label').textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let initPanX = 0;
+    let initPanY = 0;
+
+    viewportEl.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      viewportEl.classList.add('dragging');
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      initPanX = state.panX;
+      initPanY = state.panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      state.panX = initPanX + (e.clientX - dragStartX);
+      state.panY = initPanY + (e.clientY - dragStartY);
+      applyTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewportEl.classList.remove('dragging');
+    });
+
+    // 触控拖拽支持
+    viewportEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+        initPanX = state.panX;
+        initPanY = state.panY;
+      }
+    }, { passive: true });
+
+    viewportEl.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      state.panX = initPanX + (e.touches[0].clientX - dragStartX);
+      state.panY = initPanY + (e.touches[0].clientY - dragStartY);
+      applyTransform();
+    }, { passive: true });
+
+    viewportEl.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    // 滚轮缩放与触控板平移
+    viewportEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || Math.abs(e.deltaY) >= 40) {
+        // 缩放
+        const rect = viewportEl.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        const zoomFactor = e.deltaY < 0 ? 1.09 : 0.92;
+        const newScale = Math.min(2.0, Math.max(0.35, state.scale * zoomFactor));
+        const ratio = newScale / state.scale;
+        state.panX = mouseX - (mouseX - state.panX) * ratio;
+        state.panY = mouseY - (mouseY - state.panY) * ratio;
+        state.scale = newScale;
+      } else {
+        // 触控板双指平滑滚动
+        state.panX -= e.deltaX;
+        state.panY -= e.deltaY;
+      }
+      applyTransform();
+    }, { passive: false });
+
+    function resetView() {
+      state.scale = state.currentView === 'all' ? 0.85 : 0.92;
+      state.panX = 24;
+      state.panY = 20;
+      applyTransform();
+    }
+
+    // =========================================================================
+    // 5. 工具栏交互事件
+    // =========================================================================
+    // 视图切换
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.view;
+        state.currentView = view;
+
+        document.querySelectorAll('.view-tab').forEach(b => {
+          b.classList.remove('bg-white', 'text-slate-800', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-slate-600', 'font-medium');
+        });
+        btn.classList.add('bg-white', 'text-slate-800', 'shadow-sm', 'font-semibold');
+        btn.classList.remove('text-slate-600', 'font-medium');
+
+        if (view === 'table') {
+          viewportEl.classList.add('hidden');
+          toolbarEl.classList.add('hidden');
+          comparisonViewEl.classList.remove('hidden');
+        } else {
+          comparisonViewEl.classList.add('hidden');
+          viewportEl.classList.remove('hidden');
+          toolbarEl.classList.remove('hidden');
+          if (view === 'sec1' || view === 'sec2') {
+            state.collapsedIds.clear();
+          } else {
+            setInitialCollapse(FULL_DATA);
+          }
+          renderMindMap();
+          resetView();
+        }
+      });
+    });
+
+    // 背诵遮罩模式开关
+    const btnMask = document.getElementById('btn-mask-toggle');
+    btnMask.addEventListener('click', () => {
+      state.maskMode = !state.maskMode;
+      state.revealedIds.clear();
+      const dot = document.getElementById('mask-dot');
+      if (state.maskMode) {
+        btnMask.classList.replace('bg-indigo-50', 'bg-indigo-600');
+        btnMask.classList.replace('text-indigo-700', 'text-white');
+        dot.classList.replace('bg-indigo-400', 'bg-emerald-300');
+        btnMask.querySelector('span:last-child').textContent = '背诵遮罩模式：开';
+        // 开启遮罩时自动展开所有考点，方便直接自测
+        state.collapsedIds.clear();
+      } else {
+        btnMask.classList.replace('bg-indigo-600', 'bg-indigo-50');
+        btnMask.classList.replace('text-white', 'text-indigo-700');
+        dot.classList.replace('bg-emerald-300', 'bg-indigo-400');
+        btnMask.querySelector('span:last-child').textContent = '背诵遮罩模式：关';
+      }
+      renderMindMap();
+    });
+
+    // 全部展开
+    document.getElementById('btn-expand-all').addEventListener('click', () => {
+      state.collapsedIds.clear();
+      renderMindMap();
+    });
+
+    // 仅看二级考点
+    document.getElementById('btn-level-2').addEventListener('click', () => {
+      setInitialCollapse(FULL_DATA);
+      renderMindMap();
+      resetView();
+    });
+
+    // 重置视图
+    document.getElementById('btn-reset-view').addEventListener('click', resetView);
+
+    // 缩放按钮
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      state.scale = Math.min(2.0, state.scale + 0.12);
+      applyTransform();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      state.scale = Math.max(0.35, state.scale - 0.12);
+      applyTransform();
+    });
+
+    // 实时关键词搜索（自动展开命中路径）
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('btn-clear-search');
+    const searchCountEl = document.getElementById('search-count');
+
+    function expandMatchingPaths(node, query) {
+      const fullText = `${node.code || ''} ${node.title || ''} ${node.subtitle || ''} ${(node.badges || []).join(' ')}`;
+      let matched = fullText.toLowerCase().includes(query.toLowerCase());
+      let count = matched ? 1 : 0;
+
+      if (node.children) {
+        let childMatched = false;
+        for (const c of node.children) {
+          const res = expandMatchingPaths(c, query);
+          if (res.matched) {
+            childMatched = true;
+            count += res.count;
+          }
+        }
+        if (childMatched) {
+          state.collapsedIds.delete(node.id);
+          matched = true;
+        }
+      }
+      return { matched, count };
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      state.searchQuery = q;
+      if (q) {
+        clearSearchBtn.classList.remove('hidden');
+        const res = expandMatchingPaths(getActiveRoot(), q);
+        searchCountEl.textContent = res.count > 0 ? `命中 ${res.count} 处` : '无匹配';
+        searchCountEl.classList.remove('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        searchCountEl.classList.add('hidden');
+      }
+      renderMindMap();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      searchCountEl.classList.add('hidden');
+      renderMindMap();
+    });
+
+    // 底部口诀切换
+    document.getElementById('btn-next-mnemonic').addEventListener('click', () => {
+      state.mnemonicIdx = (state.mnemonicIdx + 1) % MNEMONICS.length;
+      document.getElementById('mnemonic-text').textContent = MNEMONICS[state.mnemonicIdx];
+    });
+
+    // 窗口缩放时重绘连线
+    window.addEventListener('resize', () => {
+      if (state.currentView !== 'table') {
+        requestAnimationFrame(drawConnections);
+      }
+    });
+
+    // =========================================================================
+    // 6. 初始化
+    // =========================================================================
+    window.onload = function () {
+      setInitialCollapse(FULL_DATA);
+      renderMindMap();
+      resetView();
+    };
+  </script>
+</body>
+</html>
